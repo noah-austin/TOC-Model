@@ -191,6 +191,17 @@
   .appendix summary { cursor: pointer; font-weight: 800; color: var(--navy); font-size: 13px; }
   .appendix table { margin-top: 12px; font-size: 11.5px; }
   .appendix th, .appendix td { white-space: nowrap; }
+  /* Year-by-year table (appendix on screen, optional extra page in print) */
+  table.yr thead tr.grp th { text-align: center; border-bottom: 0; padding-bottom: 0; color: var(--navy); }
+  table.yr thead tr.grp th + th { border-left: 1px solid var(--rule); }
+  table.yr td.gs, table.yr th.gs { border-left: 1px solid var(--rule); }
+  table.yr tfoot td { font-size: inherit; }
+  .yr-note { margin: 0; font-size: 10.5px; color: var(--muted); max-width: 110ch; }
+  #sheet3 table.yr { font-size: 8.5px; letter-spacing: -.01em; }
+  #sheet3 table.yr th, #sheet3 table.yr td { padding: 4px 2px; white-space: nowrap; }
+  #sheet3 table.yr thead th { font-size: 7.5px; letter-spacing: .03em; white-space: normal; vertical-align: bottom; line-height: 1.25; }
+  #sheet3 table.yr td.gs, #sheet3 table.yr th.gs { padding-left: 4px; }
+  #sheet3 table.yr td:first-child, #sheet3 table.yr th:first-child { padding-left: 0; }
 
   /* Shared-link view */
   body.report-only .builder { display: none; }
@@ -198,6 +209,70 @@
   .only-shared { display: none !important; }
   body.report-only .only-shared { display: inline-flex !important; }
   body.report-only .only-builder { display: none !important; }
+
+  /* ---------- Customize: the rep edits the finished report before printing ---------- */
+  .cx-bar { display: none; width: 100%; max-width: var(--sheet-w); position: sticky; top: 8px; z-index: 20; background: var(--navy); color: #fff; border-radius: 8px; padding: 10px 14px; box-shadow: 0 8px 24px rgba(28,43,57,.25); align-items: center; gap: 8px 14px; flex-wrap: wrap; font-size: 12px; }
+  body.cx-on .cx-bar { display: flex; }
+  .cx-bar b { font-size: 13px; }
+  .cx-bar span { color: #C5CED4; flex: 1 1 260px; }
+  .cx-bar button, .cx-pagebar button, .cx-menu button, .cx-panel button { font: inherit; font-size: 12px; font-weight: 700; height: 30px; padding: 0 12px; border-radius: 6px; cursor: pointer; border: 1px solid #C9D0D4; background: #fff; color: var(--navy); white-space: nowrap; }
+  .cx-bar button:disabled { opacity: .45; cursor: default; }
+  .cx-bar .cx-done { background: var(--red); border-color: var(--red); color: #fff; }
+  .cx-pagebar { width: 100%; max-width: var(--sheet-w); display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); margin-bottom: -16px; }
+  .cx-pagebar .cx-sp { flex: 1; }
+  .cx-pagebar .cx-warn { color: var(--red); font-weight: 700; }
+  .cx-pagebar button { height: 26px; padding: 0 10px; font-size: 11.5px; }
+  .cx-pagebar.cx-end { margin: -12px 0 0; justify-content: center; }
+  body.cx-on .sheet.cx-over { box-shadow: 0 0 0 2px var(--red), 0 10px 30px rgba(28,43,57,.10); }
+  body.cx-on .sheet [contenteditable] { border-radius: 2px; cursor: text; }
+  body.cx-on .sheet [contenteditable]:hover { background: #FFF7E6; box-shadow: 0 0 0 2px #FFF7E6; }
+  body.cx-on .sheet [contenteditable]:focus { outline: 2px solid var(--gold-dark); outline-offset: 1px; background: #fff; }
+  body.cx-on .sheet .cx-cur { box-shadow: 0 0 0 1px #C9D0D4; border-radius: 3px; }
+  .cx-tools { position: absolute; z-index: 30; display: flex; flex-direction: column; gap: 3px; }
+  .cx-tools button, .cx-x { width: 26px; height: 26px; border-radius: 6px; border: 1px solid #C9D0D4; background: #fff; color: var(--navy); font: 700 14px/1 Montserrat, Arial, sans-serif; cursor: pointer; display: grid; place-items: center; padding: 0; box-shadow: 0 1px 3px rgba(28,43,57,.12); }
+  .cx-tools button:hover, .cx-x:hover { border-color: var(--navy); }
+  .cx-tools button[data-act=remove]:hover, .cx-x:hover { background: var(--red); border-color: var(--red); color: #fff; }
+  .cx-x { position: absolute; z-index: 31; width: 20px; height: 20px; font-size: 12px; border-radius: 50%; }
+  .cx-menu { position: absolute; z-index: 32; background: #fff; border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 8px 24px rgba(28,43,57,.18); padding: 6px; display: grid; gap: 2px; min-width: 190px; }
+  .cx-menu button { border: 0; text-align: left; height: 32px; font-weight: 600; }
+  .cx-menu button:hover { background: var(--panel); }
+  .cx-menu .cx-mh { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 4px 12px 2px; }
+  [hidden].cx-tools, [hidden].cx-menu, [hidden].cx-x, .cx-tools button[hidden], .cx-panel[hidden] { display: none; }
+  /* Blocks the rep adds */
+  .cx-text { font-size: 12px; color: var(--ink-2); line-height: 1.55; min-height: 1.5em; }
+  .cx-list { margin: 0; padding-left: 18px; font-size: 12px; color: var(--ink-2); display: grid; gap: 4px; }
+  .cx-img { margin: 0; display: grid; gap: 6px; justify-items: center; break-inside: avoid; }
+  .cx-img img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; border-radius: 4px; }
+  .cx-img[data-size=half] img { width: 50%; }
+  .cx-img[data-size=third] img { width: 33%; }
+  .cx-img figcaption { font-size: 11px; color: var(--muted); text-align: center; min-width: 40%; }
+  /* Builder panel while the report is customized */
+  .cx-panel { margin: 0 20px 12px; padding: 12px 14px; border-radius: 8px; font-size: 12px; color: var(--ink-2); display: grid; gap: 8px; }
+  .cx-panel b { color: var(--ink); }
+  .cx-panel .cx-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cx-lock { background: var(--gold-wash); border: 1px solid #F1D9A6; }
+  .cx-drafts { background: #fff; border: 1px solid var(--rule); }
+  .cx-drafts select { height: 30px; border: 1px solid #C9D0D4; border-radius: 6px; padding: 0 8px; font-size: 12px; min-width: 0; flex: 1 1 150px; }
+  .cx-panel .cx-primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  form.cx-locked .group, form.cx-locked .b-foot { opacity: .5; pointer-events: none; }
+  /* Print sizes, applied for an instant to measure whether each page fits on paper (keep in step with @media print). */
+  body.pm .sheet { width: 8.5in; max-width: none; height: auto; min-height: 0; padding: 0.45in 0.5in; gap: 16px; }
+  body.pm .thesis { font-size: 22px; max-width: none; }
+  body.pm .mast h1 { font-size: 24px; }
+  body.pm .thesis-sub { font-size: 12px; margin-top: 6px; }
+  body.pm .mast .doc { margin-top: 12px; }
+  body.pm .mast { padding-bottom: 12px; }
+  body.pm .sec { gap: 8px; }
+  body.pm .points { gap: 6px; }
+  body.pm .points li { font-size: 11.5px; }
+  body.pm .risk { padding: 12px 14px; }
+  body.pm .assume td { font-size: 10.5px; padding-top: 4px; padding-bottom: 4px; }
+  body.pm th, body.pm td { padding-top: 4px; padding-bottom: 4px; }
+  body.pm .risk p { font-size: 11px; }
+  body.pm .ratings { gap: 2px 12px; }
+  body.pm .cta { padding: 7px 12px; font-size: 11px; }
+  body.pm .fine { font-size: 9.5px; }
+  body.pm .sheet-foot { margin-top: 0; }
 
   /* ---------- Print: each sheet is one Letter page ---------- */
   @page { size: Letter; margin: 0; }
@@ -223,7 +298,10 @@
     .ratings { gap: 2px 12px; }
     .cta { padding: 7px 12px; font-size: 11px; }
     .fine { font-size: 9.5px; }
-    .sheet:last-of-type { break-after: auto; }
+    .sheet:last-of-type, .sheet.last-page { break-after: auto; }
+    .sheet[hidden] { display: none !important; }
+    .sheet [contenteditable] { background: none !important; box-shadow: none !important; outline: none !important; }
+    .sheet .cx-cur { box-shadow: none !important; }
     .mast, .risk, .conf, .points li::before, .legend i.band, .meter i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .mast { grid-template-columns: 1fr auto; }
     .mast .who { text-align: right; }
@@ -243,6 +321,14 @@
     <div class="b-head">
       <h2>Customer and roof</h2>
       <p>Start with the roof. Blank fields use the market default shown in gray, and the report updates as you type.</p>
+    </div>
+    <div class="cx-panel cx-lock" id="cxLock" hidden>
+      <div><b>This report has been customized.</b> The inputs are locked so your edits aren&rsquo;t lost. To change a number, start over from the inputs.</div>
+      <div class="cx-row"><button type="button" class="cx-primary" id="cxResume">Keep customizing</button><button type="button" id="cxStartOver">Start over from inputs</button></div>
+    </div>
+    <div class="cx-panel cx-drafts" id="cxDrafts" hidden>
+      <div><b>Customized reports saved on this computer</b></div>
+      <div class="cx-row"><select id="cxDraftList" aria-label="Saved customized reports"></select><button type="button" class="cx-primary" id="cxOpenDraft">Open</button><button type="button" id="cxDeleteDraft">Delete</button></div>
     </div>
 
     <details class="group" open>
@@ -299,6 +385,7 @@
           <div class="field"><label for="repPhone">Your phone</label><input id="repPhone" name="repPhone" type="tel" autocomplete="tel"></div>
           <div class="field"><label for="repEmail">Your email</label><input id="repEmail" name="repEmail" type="email" autocomplete="email"></div>
         </div>
+        <label class="check"><input type="checkbox" id="yearly" name="yearly"> Add the year-by-year table <span>(an extra page in the printed report)</span></label>
       </div>
     </details>
 
@@ -324,6 +411,12 @@
   </form>
 
   <main class="desk" id="desk">
+    <div class="cx-bar no-print" role="toolbar" aria-label="Customize report">
+      <b>Customizing</b>
+      <span>Click any text to change it. Point at a section to move it, remove it or add something below it. Edits save on this computer.</span>
+      <button type="button" id="cxUndo" disabled>Undo</button>
+      <button type="button" class="cx-done" id="cxDone">Done</button>
+    </div>
     <article class="sheet" aria-label="Report page 1">
       <header class="mast">
         <div>
@@ -394,15 +487,44 @@
       <footer class="sheet-foot"><span id="foot2"></span><span>Page 2 of 2</span></footer>
     </article>
 
+    <article class="sheet" id="sheet3" aria-label="Report page 3" hidden>
+      <section class="sec">
+        <div class="sec-h"><h2>Year-by-year detail</h2><p>Nominal dollars. Every figure behind the chart.</p></div>
+        <table class="yr" id="yearlyPrint"></table>
+        <p class="yr-note" id="yearlyNote"></p>
+      </section>
+      <footer class="sheet-foot"><span id="foot3"></span><span>Page 3 of 3</span></footer>
+    </article>
+
     <div class="appendix no-print">
       <details>
         <summary>Year-by-year detail</summary>
-        <p class="hint" style="margin:10px 0 0">Every figure behind the chart, in nominal dollars. <button type="button" class="linkish" id="csvBtn">Download as CSV</button></p>
-        <div class="scroll"><table id="yearly"></table></div>
+        <p class="hint" style="margin:10px 0 0">Every figure behind the chart, in nominal dollars. To print it with the report, tick &ldquo;Add the year-by-year table&rdquo; in step 3. <button type="button" class="linkish" id="csvBtn">Download as CSV</button></p>
+        <div class="scroll"><table id="yearly" class="yr"></table></div>
+        <p class="hint yr-note" id="yearlyNoteA"></p>
       </details>
     </div>
   </main>
 </div>
+
+<div class="cx-tools no-print" id="cxTools" hidden>
+  <button type="button" data-act="up" title="Move up (to the previous page at the top)" aria-label="Move up">&uarr;</button>
+  <button type="button" data-act="down" title="Move down (to the next page at the bottom)" aria-label="Move down">&darr;</button>
+  <button type="button" data-act="add" title="Add something below" aria-label="Add below">+</button>
+  <button type="button" data-act="size" title="Image size" aria-label="Image size">&#8596;</button>
+  <button type="button" data-act="remove" title="Remove this section" aria-label="Remove section">&times;</button>
+</div>
+<div class="cx-menu no-print" id="cxMenu" hidden>
+  <div class="cx-mh">Add below</div>
+  <button type="button" data-add="text">Text box</button>
+  <button type="button" data-add="heading">Heading and text</button>
+  <button type="button" data-add="list">Bullet list</button>
+  <button type="button" data-add="note">Note box</button>
+  <button type="button" data-add="image">Photo or image&hellip;</button>
+  <button type="button" data-add="break">Start a new page here</button>
+</div>
+<button type="button" class="cx-x no-print" id="cxX" title="Remove" aria-label="Remove" hidden>&times;</button>
+<input type="file" id="cxFile" accept="image/*" hidden>
 
 <script>/*__DEFAULTS__*/</script>
 <script>/*__ENGINE__*/</script>
@@ -412,7 +534,7 @@
   var D = window.PAX_DEFAULTS, E = window.PaxTCO, CFG = E.MODEL_CONFIG;
   var FIELDS = ['customer', 'property', 'city', 'contact', 'preparedBy', 'date', 'market', 'propertyType',
     'area', 'roofAge', 'system', 'condition', 'costPerSqft', 'replacementCost', 'annualFee', 'escalation', 'capRate',
-    'ext', 'mult', 'repair', 'life', 'warranty', 'leaks', 'internal', 'repPhone', 'repEmail'];
+    'ext', 'mult', 'repair', 'life', 'warranty', 'leaks', 'internal', 'repPhone', 'repEmail', 'yearly'];
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form');
   var C = { planned: '#1A6B3C', reactive: '#CD163F', reference: '#8C979F', ink: '#1C2B39', muted: '#5E6A73', grid: '#EBEEF0', axis: '#C3CBD0', wash: '#EAF4EE' };
@@ -669,8 +791,59 @@
     });
   }
 
+  // ---------- year-by-year table ----------
+  // Per year: each scenario's spending, the savings (reactive minus PaxSeal) and, for income
+  // property with a cap rate, the NOI gain (lower operating cost: fees, repairs, storm) and
+  // the property value it supports (NOI gain / cap rate).
+  function yearRows(res) {
+    var P = res.planned.rows, R = res.reactive.rows, cap = res.inputs.capRatePct, run = 0;
+    var withValue = res.kpis.assetValueProtected > 0;
+    return P.map(function (r, i) {
+      var q = R[i], s = q.total - r.total, noi = q.opex - r.opex;
+      run += s;
+      return { p: r, q: q, savings: s, toDate: run, noi: noi, value: withValue ? noi / (cap / 100) : null };
+    });
+  }
+  function yearTable(res) {
+    var rows = yearRows(res), withValue = res.kpis.assetValueProtected > 0, k = res.kpis;
+    var rep = function (v) { return v ? money(v) : '—'; };
+    var sum = function (f) { return rows.reduce(function (a, r) { return a + f(r); }, 0); };
+    var sv = function (v, gs) { return '<td class="' + (gs ? 'gs ' : '') + (v >= 0.5 ? 'pos' : v <= -0.5 ? 'neg' : '') + '">' + money(v) + '</td>'; };
+    var head = '<thead><tr class="grp"><th></th><th colspan="5">With PaxSeal</th><th colspan="4">Reactive</th><th colspan="2">Savings</th>' +
+      (withValue ? '<th colspan="2">Property value</th>' : '') + '</tr>' +
+      '<tr><th>Year</th><th>Fee</th><th>Repairs</th><th>Storm</th><th>New roof</th><th>Total</th>' +
+      '<th class="gs">Repairs</th><th>Storm</th><th>New roof</th><th>Total</th>' +
+      '<th class="gs">This year</th><th>To date</th>' + (withValue ? '<th class="gs">NOI gain</th><th>Value protected</th>' : '') + '</tr></thead>';
+    var body = '<tbody>' + rows.map(function (r) {
+      return '<tr><td>' + r.p.year + '</td><td>' + money(r.p.fee) + '</td><td>' + money(r.p.repairs) + '</td><td>' + money(r.p.storm) + '</td><td>' + rep(r.p.replacement) +
+        '</td><td><b>' + money(r.p.total) + '</b></td><td class="gs">' + money(r.q.repairs) + '</td><td>' + money(r.q.storm) + '</td><td>' + rep(r.q.replacement) + '</td><td><b>' + money(r.q.total) + '</b></td>' +
+        sv(r.savings, true) + '<td>' + money(r.toDate) + '</td>' +
+        (withValue ? sv(r.noi, true) + '<td>' + money(r.value) + '</td>' : '') + '</tr>';
+    }).join('') + '</tbody>';
+    var foot = '<tfoot><tr><td>Total</td><td>' + money(sum(function (r) { return r.p.fee; })) + '</td><td>' + money(sum(function (r) { return r.p.repairs; })) + '</td><td>' +
+      money(sum(function (r) { return r.p.storm; })) + '</td><td>' + money(sum(function (r) { return r.p.replacement; })) + '</td><td>' + money(res.planned.totalSpend) + '</td><td class="gs">' +
+      money(sum(function (r) { return r.q.repairs; })) + '</td><td>' + money(sum(function (r) { return r.q.storm; })) + '</td><td>' + money(sum(function (r) { return r.q.replacement; })) + '</td><td>' +
+      money(res.reactive.totalSpend) + '</td><td class="gs">' + money(k.cashSavings) + '</td><td></td>' +
+      (withValue ? '<td class="gs">' + money(sum(function (r) { return r.noi; })) + '</td><td></td>' : '') + '</tr></tfoot>';
+    var note = 'Savings are cash spending only; the 20-year net savings on page 1 (' + short(k.savings) + ') also count the roof life left at year ' + res.config.horizonYears + '.' +
+      (withValue ? ' NOI gain is that year’s lower operating cost (fees, repairs and storm damage, not new roofs). Value protected is that NOI gain divided by the ' + pct(res.inputs.capRatePct) +
+        ' cap rate. The value protected figure on page 1 (' + short(k.assetValueProtected) + ') uses the level yearly equivalent of those gains, ' + short(k.annualNoiGain) + '/yr, at a ' + res.config.discountRatePct + '% discount rate.' : '');
+    return { html: head + body + foot, note: note };
+  }
+  // Footers read "Page n of N" over the pages that will print.
+  function numberPages() {
+    var ss = Array.prototype.filter.call(document.querySelectorAll('#desk .sheet'), function (s) { return !s.hidden; });
+    ss.forEach(function (s, i) {
+      var f = s.querySelector('.sheet-foot');
+      if (f && f.children.length > 1) f.lastElementChild.textContent = 'Page ' + (i + 1) + ' of ' + ss.length;
+      s.setAttribute('aria-label', 'Report page ' + (i + 1));
+      s.classList.toggle('last-page', i === ss.length - 1);
+    });
+  }
+
   // ---------- render ----------
   function render() {
+    if (customized) return; // a customized report keeps the rep's edits until they start over
     var raw = readForm();
     var res = E.run(raw, D, overrides(raw));
     var inp = res.inputs, k = res.kpis, mk = inp.market, c = res.config, N = c.horizonYears;
@@ -867,17 +1040,16 @@
       (custom ? '<p class="flag">This report uses custom model assumptions.</p>' : '') +
       (internal && placeholders.length ? '<p class="flag">Placeholder data: ' + placeholders.join('; ') + '.</p>' : '');
     var footText = 'PAX Services Group · Roof Lifecycle Cost Analysis · ' + (generic ? mk.shortName + ' ' + pt.noun + ' projection' : raw.customer);
-    ['foot1', 'foot2'].forEach(function (id) {
+    ['foot1', 'foot2', 'foot3'].forEach(function (id) {
       $(id).innerHTML = (internal ? '<span class="internal">Internal review copy \u00b7 </span>' : '') + esc(footText);
     });
 
-    // appendix
-    $('yearly').innerHTML = '<thead><tr><th>Year</th><th>PaxSeal fee</th><th>Repairs</th><th>Storm</th><th>Replacement</th><th>PaxSeal total</th><th>Reactive repairs</th><th>Storm</th><th>Replacement</th><th>Reactive total</th></tr></thead><tbody>' +
-      P.rows.map(function (r, i) {
-        var q = R.rows[i];
-        return '<tr><td>' + r.year + '</td><td>' + money(r.fee) + '</td><td>' + money(r.repairs) + '</td><td>' + money(r.storm) + '</td><td>' + (r.replacement ? money(r.replacement) : '—') +
-          '</td><td><b>' + money(r.total) + '</b></td><td>' + money(q.repairs) + '</td><td>' + money(q.storm) + '</td><td>' + (q.replacement ? money(q.replacement) : '—') + '</td><td><b>' + money(q.total) + '</b></td></tr>';
-      }).join('') + '</tbody>';
+    // Year-by-year table: on screen below the report, and as an optional extra printed page.
+    var yt = yearTable(res);
+    $('yearly').innerHTML = yt.html; $('yearlyPrint').innerHTML = yt.html;
+    $('yearlyNote').innerHTML = yt.note; $('yearlyNoteA').innerHTML = yt.note;
+    $('sheet3').hidden = raw.yearly !== '1';
+    numberPages();
 
     lastRes = res; lastRaw = raw;
     document.title = (generic ? mk.shortName + ' ' + pt.label.split(' / ')[0] + ' \u2013 ' : raw.customer + ' \u2013 ') + 'Roof Lifecycle Cost Analysis';
@@ -886,12 +1058,15 @@
   var lastRes, lastRaw;
   $('csvBtn').addEventListener('click', function () {
     var P = lastRes.planned.rows, R = lastRes.reactive.rows, round = function (n) { return Math.round(n); };
+    var yr = yearRows(lastRes), withValue = lastRes.kpis.assetValueProtected > 0;
     var lines = [['Year', 'PaxSeal fee', 'PaxSeal repairs', 'PaxSeal storm', 'PaxSeal replacement', 'PaxSeal total',
-      'Reactive repairs', 'Reactive storm', 'Reactive replacement', 'Reactive total', 'New roof price']];
+      'Reactive repairs', 'Reactive storm', 'Reactive replacement', 'Reactive total', 'Savings this year', 'Savings to date']
+      .concat(withValue ? ['NOI gain', 'Value protected'] : []).concat(['New roof price'])];
     P.forEach(function (r, i) {
-      var q = R[i];
+      var q = R[i], y = yr[i];
       lines.push([r.year, round(r.fee), round(r.repairs), round(r.storm), round(r.replacement), round(r.total),
-        round(q.repairs), round(q.storm), round(q.replacement), round(q.total), round(lastRes.replacementCurve[r.year])]);
+        round(q.repairs), round(q.storm), round(q.replacement), round(q.total), round(y.savings), round(y.toDate)]
+        .concat(withValue ? [round(y.noi), round(y.value)] : []).concat([round(lastRes.replacementCurve[r.year])]));
     });
     lines.push([]);
     lines.push(['Roof life left at year ' + P.length, round(lastRes.planned.residualValue), '', '', '', '', round(lastRes.reactive.residualValue)]);
@@ -913,24 +1088,398 @@
     return base + '?' + p.toString();
   }
   var toastTimer;
-  function toast(msg) { $('toast').textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').textContent = ''; }, 2500); }
+  function toast(msg, ms) { $('toast').textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { $('toast').textContent = ''; }, ms || 2500); }
+
+  // ---------- Customize: edit the finished report before printing ----------
+  // The rep can change any text, remove or move sections, rows and figures, and add text,
+  // lists, notes, photos and pages. A customized report is frozen (inputs locked) until the
+  // rep starts over, and is saved in this browser so it can be reopened.
+  var desk = $('desk'), tools = $('cxTools'), menu = $('cxMenu'), xBtn = $('cxX');
+  var DRAFTS_KEY = 'paxTcoCustomReports', MAX_DRAFTS = 10;
+  var customized = false, editing = false, draftId = null, undoStack = [], cur = null, xTarget = null, addAfter = null;
+  var EDITABLE = ['.mast .doc', '.mast h1', '.who', '.thesis', '.thesis-sub', '.spec .k', '.spec .v', '.fig .k', '.fig .v', '.fig .d',
+    '.sec-h h2', '.sec-h p', '.legend > span', 'th', 'td', '.points li', '.risk .headline', '.risk p', '.ratings .k', '.ratings .src',
+    '.cta', '.fine p', '.yr-note', '.sheet-foot > span:first-child', '.cx-text', '.cx-list', '.cx-img figcaption']
+    .map(function (s) { return '#desk .sheet ' + s; }).join(',');
+  // Small removable parts inside a section: table rows, bullet points, figures, spec items, half of page 2.
+  var SUBPARTS = 'tbody tr, tfoot tr, .points li, .cx-list li, .two > .sec, .figs > .fig, .spec > div, .legend > span, .ratings';
+  var allSheets = function () { return Array.prototype.slice.call(desk.querySelectorAll('.sheet')); };
+  var pristine = allSheets().map(function (s) { return s.outerHTML; }).join('');
+
+  function blockOf(n) {
+    while (n && n !== desk) {
+      if (n.parentElement && n.parentElement.classList.contains('sheet') && !n.classList.contains('sheet-foot')) return n;
+      n = n.parentElement;
+    }
+    return null;
+  }
+  function subOf(n) {
+    var s = n && n.closest ? n.closest(SUBPARTS) : null;
+    return s && s.closest('#desk .sheet') ? s : null;
+  }
+  function setEditable(on) {
+    desk.querySelectorAll(EDITABLE).forEach(function (n) {
+      if (on) { n.setAttribute('contenteditable', 'true'); n.spellcheck = true; } else n.removeAttribute('contenteditable');
+    });
+  }
+  function serialize() {
+    return allSheets().map(function (s) {
+      var c = s.cloneNode(true);
+      c.querySelectorAll('[contenteditable]').forEach(function (n) { n.removeAttribute('contenteditable'); n.removeAttribute('spellcheck'); });
+      c.querySelectorAll('.cx-cur').forEach(function (n) { n.classList.remove('cx-cur'); });
+      c.classList.remove('cx-over');
+      return c.outerHTML;
+    }).join('');
+  }
+  function loadSheets(html) {
+    var anchor = desk.querySelector('.appendix');
+    allSheets().forEach(function (s) { s.remove(); });
+    var t = document.createElement('template'); t.innerHTML = html;
+    desk.insertBefore(t.content, anchor);
+    cur = null; tools.hidden = true; menu.hidden = true; xBtn.hidden = true;
+    if (editing) setEditable(true);
+    refresh();
+  }
+  function snapshot() { undoStack.push(serialize()); if (undoStack.length > 40) undoStack.shift(); $('cxUndo').disabled = false; }
+  function changed() { refresh(); saveSoon(); }
+
+  // Page bars (edit mode only), page numbers, and a warning when a page is too full to print.
+  function refresh() {
+    desk.querySelectorAll('.cx-pagebar').forEach(function (b) { b.remove(); });
+    numberPages();
+    var ss = allSheets().filter(function (s) { return !s.hidden; });
+    // Measure each page at print sizes (body.pm), in one synchronous pass so nothing flickers.
+    var fits = ss.map(function () { return true; });
+    if (editing && window.innerWidth > 860) {
+      document.body.classList.add('pm');
+      fits = ss.map(function (s) { return s.offsetHeight <= 1058; });
+      document.body.classList.remove('pm');
+    }
+    ss.forEach(function (s, i) {
+      // Grids keep their column count when a figure, spec item or half of page 2 is removed.
+      var figs = s.querySelector('.figs'), spec = s.querySelector('.spec'), two = s.querySelector('.two');
+      if (figs) figs.style.gridTemplateColumns = 'repeat(' + Math.max(1, figs.children.length) + ', minmax(0, 1fr))';
+      if (spec) spec.style.gridTemplateColumns = 'repeat(' + Math.max(1, spec.children.length) + ', auto)';
+      if (two && two.children.length < 2) two.style.gridTemplateColumns = 'minmax(0, 1fr)';
+      if (!editing) { s.classList.remove('cx-over'); return; }
+      var over = !fits[i];
+      s.classList.toggle('cx-over', over);
+      var bar = document.createElement('div');
+      bar.className = 'cx-pagebar no-print';
+      bar.innerHTML = '<b>Page ' + (i + 1) + '</b>' +
+        (over ? '<span class="cx-warn">Too full to print on one page. Remove something or move it to the next page.</span>' : '') +
+        '<span class="cx-sp"></span><button type="button" data-page="add">Add text to this page</button>' +
+        (ss.length > 1 ? '<button type="button" data-page="remove">Remove page</button>' : '');
+      bar.cxSheet = s;
+      desk.insertBefore(bar, s);
+    });
+    if (editing) {
+      var end = document.createElement('div');
+      end.className = 'cx-pagebar cx-end no-print';
+      end.innerHTML = '<button type="button" data-page="new">+ Add a page</button>';
+      desk.insertBefore(end, desk.querySelector('.appendix'));
+    }
+    if (cur && !cur.isConnected) { cur = null; tools.hidden = true; }
+    if (cur) placeTools(cur);
+  }
+
+  function newSheet(after) {
+    var s = document.createElement('article');
+    s.className = 'sheet';
+    var first = desk.querySelector('.sheet .sheet-foot span');
+    s.innerHTML = '<footer class="sheet-foot"><span>' + (first ? first.innerHTML : '') + '</span><span></span></footer>';
+    after.parentNode.insertBefore(s, after.nextSibling);
+    if (editing) setEditable(true);
+    return s;
+  }
+  var NEW_BLOCK = {
+    text: '<section class="sec"><div class="cx-text">Type your text here.</div></section>',
+    heading: '<section class="sec"><div class="sec-h"><h2>Heading</h2></div><div class="cx-text">Type your text here.</div></section>',
+    list: '<section class="sec"><div class="sec-h"><h2>Heading</h2></div><ul class="cx-list"><li>First point</li><li>Second point</li></ul></section>',
+    note: '<section class="cta"><b>Note:</b> type your note here.</section>'
+  };
+  function insertBlock(html, sheet, after) {
+    var t = document.createElement('template'); t.innerHTML = html;
+    var b = t.content.firstElementChild;
+    sheet.insertBefore(b, after ? after.nextSibling : sheet.querySelector('.sheet-foot'));
+    if (editing) setEditable(true);
+    changed();
+    var ed = b.matches('[contenteditable]') ? b : b.querySelector('[contenteditable]:not(h2)') || b.querySelector('[contenteditable]');
+    if (ed) {
+      ed.focus();
+      var r = document.createRange(); r.selectNodeContents(ed);
+      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+    b.scrollIntoView({ block: 'nearest' });
+    return b;
+  }
+  // Shrink a photo in the browser so the saved report stays small.
+  function addImage(file, sheet, after) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600, sc = Math.min(1, max / Math.max(img.width, img.height));
+        var cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+        var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+        snapshot();
+        insertBlock('<figure class="cx-img" data-size="full"><img alt="" src="' + cv.toDataURL('image/jpeg', 0.82) + '"><figcaption>Add a caption, or delete this text.</figcaption></figure>', sheet, after);
+      };
+      img.onerror = function () { toast('That file could not be read as an image.'); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function placeTools(b) {
+    var r = b.getBoundingClientRect();
+    tools.hidden = false;
+    tools.querySelector('[data-act=size]').hidden = !b.matches('.cx-img');
+    tools.style.top = (r.top + scrollY) + 'px';
+    tools.style.left = Math.max(2, r.left + scrollX - 34) + 'px';
+  }
+  function selectBlock(b) {
+    if (cur === b) return;
+    if (cur) cur.classList.remove('cx-cur');
+    cur = b; menu.hidden = true;
+    if (!b) { tools.hidden = true; return; }
+    b.classList.add('cx-cur');
+    placeTools(b);
+  }
+  var xTimer;
+  function showX(s) {
+    clearTimeout(xTimer);
+    xTarget = s;
+    var r = s.getBoundingClientRect(), row = s.matches('tr, li');
+    xBtn.hidden = false;
+    xBtn.title = s.matches('tr') ? 'Remove this row' : s.matches('li') ? 'Remove this point' : 'Remove this';
+    xBtn.style.top = (r.top + scrollY + (row ? r.height / 2 - 10 : -8)) + 'px';
+    xBtn.style.left = (r.right + scrollX + (row ? 4 : -12)) + 'px';
+  }
+
+  desk.addEventListener('mouseover', function (e) {
+    if (!editing) return;
+    var b = blockOf(e.target);
+    if (b) selectBlock(b);
+    var s = subOf(e.target);
+    if (s) showX(s); else { clearTimeout(xTimer); xTimer = setTimeout(function () { xBtn.hidden = true; }, 400); }
+  });
+  desk.addEventListener('focusin', function (e) { if (editing) { var b = blockOf(e.target); if (b) selectBlock(b); } });
+  xBtn.addEventListener('mouseenter', function () { clearTimeout(xTimer); });
+  xBtn.addEventListener('click', function () {
+    if (!xTarget) return;
+    snapshot();
+    xTarget.remove(); xTarget = null; xBtn.hidden = true;
+    changed();
+  });
+  desk.addEventListener('input', function () { if (editing) { saveSoon(); clearTimeout(refreshTimer); refreshTimer = setTimeout(refresh, 400); } });
+  var refreshTimer;
+  // Paste as plain text, so formatting from email or Word doesn't come along.
+  desk.addEventListener('paste', function (e) {
+    if (!editing || !e.target.closest('[contenteditable]')) return;
+    e.preventDefault();
+    document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain'));
+  });
+
+  tools.addEventListener('click', function (e) {
+    var act = e.target.closest('[data-act]'), b = cur;
+    if (!act || !b) return;
+    act = act.getAttribute('data-act');
+    var sheet = b.parentElement, ss = allSheets().filter(function (s) { return !s.hidden; }), i = ss.indexOf(sheet);
+    if (act === 'add') {
+      addAfter = b;
+      menu.hidden = !menu.hidden;
+      var r = tools.getBoundingClientRect();
+      menu.style.top = (r.top + scrollY) + 'px'; menu.style.left = (r.right + scrollX + 6) + 'px';
+      return;
+    }
+    snapshot();
+    if (act === 'remove') { b.remove(); cur = null; tools.hidden = true; }
+    else if (act === 'size') { var order = ['full', 'half', 'third']; b.setAttribute('data-size', order[(order.indexOf(b.getAttribute('data-size')) + 1) % 3]); }
+    else if (act === 'up') {
+      var prev = b.previousElementSibling;
+      if (prev) sheet.insertBefore(b, prev);
+      else if (i > 0) ss[i - 1].insertBefore(b, ss[i - 1].querySelector('.sheet-foot'));
+      else { undoStack.pop(); return; }
+    } else if (act === 'down') {
+      var next = b.nextElementSibling;
+      if (next && !next.classList.contains('sheet-foot')) sheet.insertBefore(next, b);
+      else {
+        var to = ss[i + 1] || newSheet(sheet);
+        to.insertBefore(b, to.firstElementChild);
+      }
+    }
+    changed();
+    if (cur) { placeTools(cur); cur.scrollIntoView({ block: 'nearest' }); }
+  });
+  menu.addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add]');
+    if (!add || !addAfter) return;
+    add = add.getAttribute('data-add');
+    menu.hidden = true;
+    var b = addAfter, sheet = b.parentElement;
+    if (add === 'image') { $('cxFile').value = ''; $('cxFile').click(); return; }
+    snapshot();
+    if (add === 'break') {
+      var s = newSheet(sheet), n;
+      while ((n = b.nextElementSibling) && !n.classList.contains('sheet-foot')) s.insertBefore(n, s.querySelector('.sheet-foot'));
+      if (!s.querySelector(':scope > :not(.sheet-foot)')) insertBlock(NEW_BLOCK.heading, s, null);
+      else changed();
+      return;
+    }
+    insertBlock(NEW_BLOCK[add], sheet, b);
+  });
+  $('cxFile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (f && addAfter) addImage(f, addAfter.parentElement, addAfter);
+  });
+  desk.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-page]');
+    if (!btn) return;
+    var what = btn.getAttribute('data-page'), bar = btn.closest('.cx-pagebar'), s = bar.cxSheet;
+    snapshot();
+    if (what === 'add') insertBlock(NEW_BLOCK.heading, s, null);
+    else if (what === 'remove') { s.remove(); changed(); }
+    else if (what === 'new') {
+      var ss = allSheets().filter(function (x) { return !x.hidden; });
+      insertBlock(NEW_BLOCK.heading, newSheet(ss[ss.length - 1]), null);
+    }
+  });
+  document.addEventListener('mousedown', function (e) { if (!menu.hidden && !menu.contains(e.target) && !tools.contains(e.target)) menu.hidden = true; });
+  window.addEventListener('resize', function () { if (editing) refresh(); });
+
+  $('cxUndo').addEventListener('click', function () {
+    if (!undoStack.length) return;
+    loadSheets(undoStack.pop());
+    $('cxUndo').disabled = !undoStack.length;
+    saveSoon();
+  });
+
+  function lockForm(on) {
+    $('cxLock').hidden = !on;
+    form.classList.toggle('cx-locked', on);
+    Array.prototype.forEach.call(form.elements, function (n) { if (!n.closest('.cx-panel')) n.disabled = on; });
+  }
+  function startEditing() {
+    if (!customized) {
+      customized = true;
+      draftId = draftId || 'r' + Date.now().toString(36);
+      lockForm(true);
+    }
+    editing = true;
+    document.body.classList.add('cx-on');
+    document.body.classList.remove('report-only');
+    var tip = $('tip1'); if (tip) tip.hidden = true;
+    setEditable(true);
+    refresh();
+    desk.scrollIntoView({ block: 'start' });
+  }
+  function stopEditing() {
+    editing = false;
+    document.body.classList.remove('cx-on');
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    setEditable(false);
+    selectBlock(null); xBtn.hidden = true; menu.hidden = true;
+    refresh();
+    saveNow();
+  }
+  $('cxDone').addEventListener('click', stopEditing);
+  $('cxResume').addEventListener('click', startEditing);
+  $('cxStartOver').addEventListener('click', function () {
+    if (!confirm('Discard your edits and go back to the calculated report? Your saved copy of this customized report stays on this computer until you delete it.')) return;
+    if (editing) stopEditing();
+    customized = false; draftId = null; undoStack = []; $('cxUndo').disabled = true;
+    loadSheets(pristine);
+    lockForm(false);
+    render();
+    toast('Back to the calculated report');
+  });
+
+  // Saved customized reports (this browser only).
+  function drafts() { try { return JSON.parse(localStorage.getItem(DRAFTS_KEY)) || []; } catch (e) { return []; } }
+  function draftName(raw) {
+    var who = raw.customer || ((D.markets[raw.market] || {}).shortName + ' ' + ((D.propertyTypes[raw.propertyType] || {}).label || '')).trim();
+    return who + (raw.property ? ' – ' + raw.property : '');
+  }
+  var saveTimer;
+  function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 800); }
+  function saveNow() {
+    clearTimeout(saveTimer);
+    if (!customized || !draftId) return;
+    var raw = readForm(), list = drafts().filter(function (d) { return d.id !== draftId; });
+    list.unshift({ id: draftId, name: draftName(raw), saved: new Date().toISOString(), form: raw, html: serialize() });
+    list = list.slice(0, MAX_DRAFTS);
+    try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(list)); }
+    catch (e) {
+      // Usually photos filling the browser's storage: drop older copies and try once more.
+      try { localStorage.setItem(DRAFTS_KEY, JSON.stringify(list.slice(0, 1))); }
+      catch (e2) { toast('Too large to save in this browser. Print or save as PDF before closing.', 6000); }
+    }
+    showDrafts();
+  }
+  function showDrafts() {
+    var list = drafts(), sel = $('cxDraftList');
+    $('cxDrafts').hidden = !list.length || document.body.classList.contains('report-only');
+    sel.innerHTML = '';
+    list.forEach(function (d) {
+      var when = new Date(d.saved).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      sel.add(new Option(d.name + ' · ' + when + (d.id === draftId ? ' (open)' : ''), d.id));
+    });
+  }
+  $('cxOpenDraft').addEventListener('click', function () {
+    var d = drafts().filter(function (x) { return x.id === $('cxDraftList').value; })[0];
+    if (!d) return;
+    if (customized && d.id !== draftId) saveNow();
+    if (editing) stopEditing();
+    customized = false;
+    FIELDS.forEach(function (f) {
+      var n = form.elements[f]; if (!n || !(f in d.form)) return;
+      if (n.type === 'checkbox') n.checked = d.form[f] === '1'; else n.value = d.form[f];
+    });
+    lockForm(false);
+    render();
+    customized = true; draftId = d.id; undoStack = []; $('cxUndo').disabled = true;
+    lockForm(true);
+    loadSheets(d.html);
+    showDrafts();
+    toast('Opened your customized report');
+  });
+  $('cxDeleteDraft').addEventListener('click', function () {
+    var id = $('cxDraftList').value, d = drafts().filter(function (x) { return x.id === id; })[0];
+    if (!d || !confirm('Delete the saved copy of "' + d.name + '" from this computer? This can’t be undone.')) return;
+    localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts().filter(function (x) { return x.id !== id; })));
+    if (id === draftId) draftId = 'r' + Date.now().toString(36);
+    showDrafts();
+  });
+  // The page actions come from scripts/build.mjs; the Customize button is added here, beside Copy link.
+  var cxBtn = document.createElement('button');
+  cxBtn.type = 'button'; cxBtn.className = 'btn only-builder'; cxBtn.id = 'customizeBtn';
+  cxBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M11 2.5l2.5 2.5L6 12.5H3.5V10z"/></svg><span>Customize<span class="opt"> report</span></span>';
+  $('linkBtn').parentNode.insertBefore(cxBtn, $('linkBtn'));
+  cxBtn.addEventListener('click', function () { if (editing) stopEditing(); else startEditing(); });
 
   form.addEventListener('input', render);
   form.addEventListener('change', render);
-  $('printBtn').addEventListener('click', function () { window.print(); });
+  $('printBtn').addEventListener('click', function () {
+    if (editing) stopEditing();
+    window.print();
+  });
   $('linkBtn').addEventListener('click', function () {
     var url = reportUrl();
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(function () { toast('Link copied'); }, function () { window.prompt('Copy this link:', url); });
+    var done = customized ? 'Link copied. It opens the calculated report without your edits: send the PDF instead.' : 'Link copied';
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(function () { toast(done, customized ? 6000 : 2500); }, function () { window.prompt('Copy this link:', url); });
     else window.prompt('Copy this link:', url);
   });
   $('resetBtn').addEventListener('click', function () {
-    FIELDS.forEach(function (f) { if (form.elements[f].tagName !== 'SELECT') form.elements[f].value = ''; });
+    FIELDS.forEach(function (f) { if (form.elements[f].type === 'checkbox') form.elements[f].checked = false; else if (form.elements[f].tagName !== 'SELECT') form.elements[f].value = ''; });
     form.elements.market.value = D.defaultMarket; form.elements.propertyType.value = 'industrial';
     form.elements.system.value = 'tpo'; form.elements.condition.value = 'good';
     applyDefaults(); render(); toast('Inputs reset');
   });
-  $('editBtn').addEventListener('click', function () { document.body.classList.remove('report-only'); });
+  $('editBtn').addEventListener('click', function () { document.body.classList.remove('report-only'); showDrafts(); });
   render();
+  showDrafts();
 })();
 </script>
 </body>
