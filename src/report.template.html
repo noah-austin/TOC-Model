@@ -199,7 +199,7 @@
   .yr-note { margin: 0; font-size: 10.5px; color: var(--muted); max-width: 110ch; }
   #sheet3 table.yr { font-size: 8.5px; letter-spacing: -.01em; }
   #sheet3 table.yr th, #sheet3 table.yr td { padding: 4px 2px; white-space: nowrap; }
-  #sheet3 table.yr thead th { font-size: 7.5px; letter-spacing: .03em; white-space: normal; vertical-align: bottom; line-height: 1.25; }
+  #sheet3 table.yr thead th { font-size: .88em; letter-spacing: .03em; white-space: normal; vertical-align: bottom; line-height: 1.25; }
   #sheet3 table.yr td.gs, #sheet3 table.yr th.gs { padding-left: 4px; }
   #sheet3 table.yr td:first-child, #sheet3 table.yr th:first-child { padding-left: 0; }
 
@@ -237,6 +237,9 @@
   .cx-menu button { border: 0; text-align: left; height: 32px; font-weight: 600; }
   .cx-menu button:hover { background: var(--panel); }
   .cx-menu .cx-mh { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 4px 12px 2px; }
+  /* Text boxes the rep emptied take no space in the finished report; while customizing they stay clickable. */
+  body:not(.cx-on) .sheet .cx-blank, body.pm .sheet .cx-blank, body:not(.cx-on) .sheet .cx-blank-wrap, body.pm .sheet .cx-blank-wrap { display: none !important; }
+  body.cx-on .sheet .cx-blank { min-height: 1.4em; outline: 1px dashed #C9D0D4; outline-offset: 1px; }
   [hidden].cx-tools, [hidden].cx-menu, [hidden].cx-x, .cx-tools button[hidden], .cx-panel[hidden] { display: none; }
   /* Blocks the rep adds */
   .cx-text { font-size: 12px; color: var(--ink-2); line-height: 1.55; min-height: 1.5em; }
@@ -278,7 +281,7 @@
   @page { size: Letter; margin: 0; }
   @media print {
     body { background: #fff; }
-    .builder, .appendix, .tip, .no-print { display: none !important; }
+    .builder, .appendix, .tip, .no-print, .sheet .cx-blank, .sheet .cx-blank-wrap { display: none !important; }
     .layout { display: block; }
     .desk { padding: 0; gap: 0; display: block; }
     .sheet { width: 8.5in; max-width: none; height: 11in; min-height: 0; padding: 0.45in 0.5in; box-shadow: none; break-after: page; overflow: hidden; gap: 16px; }
@@ -840,6 +843,34 @@
       s.classList.toggle('last-page', i === ss.length - 1);
     });
   }
+  // The year-by-year page: shrink the table's type (measured at print size) until it fits between the margins.
+  function fitYearly() {
+    var t = document.getElementById('yearlyPrint'), s = t && t.closest('.sheet');
+    if (!s || s.hidden) return;
+    document.body.classList.add('pm');
+    t.style.fontSize = '';
+    var box = t.parentElement.clientWidth, fs = 8.5;
+    var wide = function () { return Math.max(t.scrollWidth, t.getBoundingClientRect().width); };
+    while (wide() > box + 1 && fs > 6) { fs -= 0.25; t.style.fontSize = fs + 'px'; }
+    document.body.classList.remove('pm');
+  }
+  // The type face changes the width, so fit again once the web fonts have loaded.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitYearly(); });
+  // Text boxes left empty are hidden in the finished report, with their wrapper when every part of it is empty.
+  var BLANKABLE = ['.mast .doc', '.who', '.thesis', '.thesis-sub', '.sec-h h2', '.sec-h p', '.fig .d', '.points li', '.risk p',
+    '.cta', '.fine p', '.yr-note', '.cx-text', '.cx-list', '.cx-list li', '.cx-img figcaption'];
+  function markBlank() {
+    var sel = BLANKABLE.map(function (x) { return '#desk .sheet ' + x; }).join(',');
+    document.querySelectorAll('#desk .sheet .cx-blank, #desk .sheet .cx-blank-wrap').forEach(function (n) { n.classList.remove('cx-blank', 'cx-blank-wrap'); });
+    document.querySelectorAll(sel).forEach(function (n) {
+      if (!n.textContent.replace(/[\s ​]+/g, '') && !n.querySelector('img,svg')) n.classList.add('cx-blank');
+    });
+    document.querySelectorAll('#desk .sheet > div, #desk .sheet .sec-h').forEach(function (w) {
+      var kids = w.children;
+      if (kids.length && Array.prototype.every.call(kids, function (k) { return k.classList.contains('cx-blank'); })) w.classList.add('cx-blank-wrap');
+    });
+  }
+  window.addEventListener('beforeprint', function () { markBlank(); fitYearly(); });
 
   // ---------- render ----------
   function render() {
@@ -1050,6 +1081,7 @@
     $('yearlyNote').innerHTML = yt.note; $('yearlyNoteA').innerHTML = yt.note;
     $('sheet3').hidden = raw.yearly !== '1';
     numberPages();
+    fitYearly();
 
     lastRes = res; lastRaw = raw;
     document.title = (generic ? mk.shortName + ' ' + pt.label.split(' / ')[0] + ' \u2013 ' : raw.customer + ' \u2013 ') + 'Roof Lifecycle Cost Analysis';
@@ -1147,6 +1179,8 @@
   function refresh() {
     desk.querySelectorAll('.cx-pagebar').forEach(function (b) { b.remove(); });
     numberPages();
+    markBlank();
+    fitYearly();
     var ss = allSheets().filter(function (s) { return !s.hidden; });
     // Measure each page at print sizes (body.pm), in one synchronous pass so nothing flickers.
     var fits = ss.map(function () { return true; });
